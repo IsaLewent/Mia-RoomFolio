@@ -500,8 +500,8 @@ class OrbitControls extends Controls {
 
         super.connect(element);
 
-        this.domElement.addEventListener('pointerdown', this._onPointerDown);
-        this.domElement.addEventListener('pointercancel', this._onPointerUp);
+        this.domElement.addEventListener('pointerdown', this._onPointerDown, { passive: true });
+        this.domElement.addEventListener('pointercancel', this._onPointerUp, { passive: true });
 
         this.domElement.addEventListener('contextmenu', this._onContextMenu);
         this.domElement.addEventListener('wheel', this._onMouseWheel, { passive: false });
@@ -1417,6 +1417,7 @@ class OrbitControls extends Controls {
         const dy = event.pageY - position.y;
 
         const distance = Math.sqrt(dx * dx + dy * dy);
+        if (this._dollyStart.y <= 0 || distance <= 0) return;
 
         this._dollyEnd.set(0, distance);
 
@@ -1555,8 +1556,8 @@ function onPointerDown(event) {
 
         this.domElement.setPointerCapture(event.pointerId);
 
-        this.domElement.ownerDocument.addEventListener('pointermove', this._onPointerMove);
-        this.domElement.ownerDocument.addEventListener('pointerup', this._onPointerUp);
+        this.domElement.ownerDocument.addEventListener('pointermove', this._onPointerMove, { passive: true });
+        this.domElement.ownerDocument.addEventListener('pointerup', this._onPointerUp, { passive: true });
 
     }
 
@@ -1888,7 +1889,7 @@ function onTouchMove(event) {
 
             this._handleTouchMoveRotate(event);
 
-            this.update();
+            if (this.enableDamping === false) this.update();
 
             break;
 
@@ -1898,7 +1899,7 @@ function onTouchMove(event) {
 
             this._handleTouchMovePan(event);
 
-            this.update();
+            if (this.enableDamping === false) this.update();
 
             break;
 
@@ -1908,7 +1909,7 @@ function onTouchMove(event) {
 
             this._handleTouchMoveDollyPan(event);
 
-            this.update();
+            if (this.enableDamping === false) this.update();
 
             break;
 
@@ -1918,7 +1919,7 @@ function onTouchMove(event) {
 
             this._handleTouchMoveDollyRotate(event);
 
-            this.update();
+            if (this.enableDamping === false) this.update();
 
             break;
 

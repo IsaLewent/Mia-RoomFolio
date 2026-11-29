@@ -1,4 +1,5 @@
 @import "fonts.css";
+
 * {
   margin: 0;
   padding: 0;
@@ -12,10 +13,18 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .loadingPage {
-  --webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   position: fixed;
   top: 0;
@@ -42,10 +51,12 @@ body {
   align-items: center;
   justify-content: center;
   flex-direction: column;
+  padding: 0 20px;
 }
 
 .hi-section {
   position: absolute;
+  max-width: 92vw;
   letter-spacing: 6px;
   text-align: center;
   font-size: 60px;
@@ -74,6 +85,7 @@ body {
   font-family: "CuteGroovy", sans-serif;
   color: #fff;
   margin-bottom: 24px;
+  text-align: center;
 }
 
 .enter {
@@ -106,7 +118,7 @@ body {
 
 #experience {
   position: fixed;
-  top: 0px;
+  top: 0;
   left: 0;
   width: 100%;
   height: 100%;
@@ -115,8 +127,10 @@ body {
 }
 
 #experience canvas.webgl {
+  display: block;
   height: 100%;
   width: 100%;
+  touch-action: none;
 }
 
 .navbar {
@@ -126,17 +140,18 @@ body {
   left: 0;
   width: 100%;
   height: 70px;
+  padding: 0 24px;
   background: transparent;
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 10px;
   z-index: 999;
+  pointer-events: none;
 }
 
 .navright {
-  width: 260px;
-  margin: 0px 20px;
+  width: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -144,7 +159,7 @@ body {
 }
 
 .navCenter {
-  width: 270px;
+  width: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -152,7 +167,7 @@ body {
 }
 
 .nav-Logo {
-  width: 270px;
+  width: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,6 +179,9 @@ body {
   font-family: "CuteGroovy", sans-serif;
   opacity: 0;
   visibility: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .logo-first {
@@ -177,77 +195,95 @@ body {
 .logo-third {
   color: #8a2be2;
 }
+
 .nav-button {
   width: 120px;
   height: 50px;
   letter-spacing: 2px;
   background: #ff0fff;
-  color: #fff;
-  border: none;
-  padding: 0px 8px;
-  font-size: 24px;
   color: #ffffff;
+  border: none;
+  padding: 0 8px;
+  font-size: 24px;
   border-radius: 6px;
   cursor: pointer;
   font-family: "CuteGroovy", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   opacity: 0;
   visibility: hidden;
+  pointer-events: auto;
+}
+
+.nav-button.sound-off-text {
+  font-size: 20px;
 }
 
 /* Ana Kapsül */
 .theme-toggle {
   width: 120px;
   height: 50px;
-  background-color: #ff0fff; /* Gündüz rengi (Açık gri) */
+  background-color: #ff0fff;
   border-radius: 44px;
   border: none;
   cursor: pointer;
   position: relative;
-  padding: 0px 8px; /* Yuvarlağın kapsüle değmemesi için iç boşluk */
+  padding: 0 8px;
   box-sizing: border-box;
   overflow: hidden;
+  display: flex;
+  align-items: center;
   opacity: 0;
   visibility: hidden;
+  pointer-events: auto;
 }
 
 /* Kayacak olan Yuvarlak */
 .toggle-handle {
   width: 36px;
   height: 36px;
-  background-color: #e5b8d9; /* Gündüz güneşi rengi (Turuncu) */
+  background-color: #e5b8d9;
   border-radius: 50%;
   display: flex;
   justify-content: center;
   align-items: center;
-  position: relative; /* SVG'leri hizalamak için */
+  position: relative;
   z-index: 2;
+  flex-shrink: 0;
 }
 
-/* SVG'lerin genel ayarı */
+/* İkonların genel ayarı */
 .toggle-icon {
   width: 24px;
   height: 24px;
-  position: absolute; /* İkisini tam üst üste bindirir */
-  color: white; /* İkonların iç rengi */
+  position: absolute;
+  color: white;
+  pointer-events: none;
 }
 
 .aboutSection {
   position: fixed;
-  top: 50%; /* Navbar'ın hemen altında */
+  top: 50%;
   left: 50%;
   width: min(60vw, 920px);
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 36px);
   height: min(75vh, 680px);
+  height: min(75dvh, 680px);
   max-height: calc(100vh - 100px);
+  max-height: calc(100dvh - 100px);
   min-height: 0;
-  background-color: #ff0fff; /* Yarı saydam arka plan */
+  background-color: #ff0fff;
   color: #fff;
   display: flex;
   flex-direction: column;
   padding: 16px;
   border-radius: 12px;
-  transform: translate(-50%, -200%);
-  z-index: 999;
+  transform: translate(-50%, -160vh);
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1001;
   gap: 20px;
   box-shadow: 4px 4px 0px rgba(45, 27, 78, 1);
 }
@@ -277,12 +313,8 @@ body {
   border-radius: 8px;
   box-shadow: 6px 6px 0px #000000;
   cursor: pointer;
-  transition: box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   opacity: 0;
-}
-.aboutTopLeft:hover {
-  transform: translate(4px, 4px); /* Gölgenin yönüne doğru kayar */
-  box-shadow: 2px 2px 0px #000000; /* Gölge küçülür, basılmış hissi verir */
 }
 
 .aboutTopLeft img {
@@ -301,14 +333,16 @@ body {
   display: flex;
   flex-direction: column;
   align-items: start;
-  gap: 4px;
+  gap: 8px;
   padding: 16px;
   box-shadow: 6px 6px 0px #000000;
   border-radius: 8px;
   cursor: pointer;
-  transition: box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   opacity: 0;
   overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -318,17 +352,13 @@ body {
   display: none;
 }
 
-.aboutTopRight:hover {
-  transform: translate(4px, 4px); /* Gölgenin yönüne doğru kayar */
-  box-shadow: 2px 2px 0px #000000; /* Gölge küçülür, basılmış hissi verir */
-}
-
 .aboutTopRightTop {
   width: 100%;
   height: auto;
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
+  gap: 4px;
   font-size: clamp(12px, 1.2vw, 16px);
   font-family: "CuteGroovy", sans-serif;
 }
@@ -345,7 +375,7 @@ body {
 .aboutTopText {
   height: auto;
   font-size: clamp(12px, 1.35vw, 18px);
-  line-height: 1.2;
+  line-height: 1.25;
   color: #f8f9fa;
   font-family: "Nunito", sans-serif;
   text-shadow: 2px 2px 0px rgba(45, 27, 78, 0.8);
@@ -360,8 +390,8 @@ body {
 }
 
 .aboutBottomText {
-  font-size: clamp(12px, 1.5vw, 20px);
-  line-height: 1.2;
+  font-size: clamp(12px, 1.45vw, 19px);
+  line-height: 1.25;
   color: #f8f9fa;
   font-family: "Nunito", sans-serif;
   text-shadow: 2px 2px 0px rgba(45, 27, 78, 0.8);
@@ -373,7 +403,7 @@ body {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   font-size: clamp(14px, 1.5vw, 24px);
   font-family: "CuteGroovy", sans-serif;
 }
@@ -398,21 +428,18 @@ body {
   display: flex;
   flex-direction: column;
   align-items: start;
-  gap: 12px;
+  gap: 10px;
   border-radius: 8px;
   box-shadow: 6px 6px 0px #000000;
-  padding: 16px 16px 0px 16px;
+  padding: 16px;
   cursor: pointer;
-  transition: box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   opacity: 0;
   overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
-}
-
-.aboutBottomLeft:hover {
-  transform: translate(4px, 4px); /* Gölgenin yönüne doğru kayar */
-  box-shadow: 2px 2px 0px #000000; /* Gölge küçülür, basılmış hissi verir */
 }
 
 .aboutBottomRight {
@@ -423,13 +450,8 @@ body {
   display: flex;
   border-radius: 8px;
   cursor: pointer;
-  transition: box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   opacity: 0;
-}
-
-.aboutBottomRight:hover {
-  transform: translate(4px, 4px); /* Gölgenin yönüne doğru kayar */
-  box-shadow: 2px 2px 0px #000000; /* Gölge küçülür, basılmış hissi verir */
 }
 
 .aboutBottomRight img {
@@ -441,27 +463,20 @@ body {
 
 .aboutCloseButton {
   position: absolute;
-  /* Butonu kartın tam köşesine, yarısı dışarı taşacak şekilde yerleştiriyoruz */
   top: -20px;
   right: -20px;
   width: 45px;
   height: 45px;
-
-  /* Renkler ve Sınırlar */
-  background-color: #facc15; /* Canlı retro sarı */
-  color: #2d1b4e; /* Koyu mor X işareti */
-  border: 3px solid #2d1b4e; /* Atari butonu hissi için kalın çerçeve */
-  border-radius: 50%; /* Tam yuvarlak */
-
-  /* İçerik Hizalama */
+  background-color: #facc15;
+  color: #2d1b4e;
+  border: 3px solid #2d1b4e;
+  border-radius: 50%;
   display: flex;
   justify-content: center;
   align-items: center;
   font-family: "CuteGroovy", sans-serif;
   font-size: 24px;
   cursor: pointer;
-
-  /* 3D Atari Butonu Gölgesi */
   box-shadow: 4px 4px 0px rgba(45, 27, 78, 1);
   z-index: 100;
 }
@@ -480,27 +495,28 @@ body {
 
 .contactSection {
   position: fixed;
-  top: 50%; /* Navbar'ın hemen altında */
+  top: 50%;
   left: 50%;
   width: clamp(320px, 36vw, 560px);
-  min-width: 320px;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 36px);
   height: auto;
   min-height: 0;
   max-height: calc(100vh - 80px);
-  background-color: #ff0fff; /* Yarı saydam arka plan */
+  max-height: calc(100dvh - 80px);
+  background-color: #ff0fff;
   color: #fff;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(12px, 1.5vw, 20px);
+  padding: clamp(14px, 1.5vw, 22px);
   border-radius: 12px;
-  transform: translate(-50%, -600%);
-  z-index: 999;
-  gap: clamp(12px, 2vw, 24px);
+  transform: translate(-50%, -160vh);
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1001;
+  gap: clamp(14px, 2vw, 24px);
   box-shadow: 4px 4px 0px rgba(45, 27, 78, 1);
-  opacity: 1;
 }
 
 .contactTop {
@@ -524,50 +540,9 @@ body {
   gap: clamp(10px, 1.5vw, 20px);
 }
 
-.githubLogo {
-  padding: clamp(6px, 0.8vw, 12px);
-  border-radius: 8px;
-  width: clamp(64px, 7vw, 100px);
-  height: clamp(64px, 7vw, 100px);
-  background-color: #1a1525;
-  box-shadow: 6px 6px 0px #000000;
-  transition: box-shadow 0.4s ease-in-out;
-}
-.githubLogo:hover {
-  transform: translate(4px, 4px); /* Gölgenin yönüne doğru kayar */
-  box-shadow: 2px 2px 0px #000000; /* Gölge küçülür, basılmış hissi verir */
-}
-
-.instagramLogo {
-  padding: clamp(6px, 0.8vw, 12px);
-  border-radius: 8px;
-  width: clamp(64px, 7vw, 100px);
-  height: clamp(64px, 7vw, 100px);
-  background-color: #1a1525;
-  box-shadow: 6px 6px 0px #000000;
-  transition: box-shadow 0.4s ease-in-out;
-}
-
-.instagramLogo:hover {
-  transform: translate(4px, 4px); /* Gölgenin yönüne doğru kayar */
-  box-shadow: 2px 2px 0px #000000; /* Gölge küçülür, basılmış hissi verir */
-}
-
-.linkedinLogo {
-  padding: clamp(6px, 0.8vw, 12px);
-  border-radius: 8px;
-  width: clamp(64px, 7vw, 100px);
-  height: clamp(64px, 7vw, 100px);
-  background-color: #1a1525;
-  box-shadow: 6px 6px 0px #000000;
-  transition: box-shadow 0.4s ease-in-out;
-}
-
-.linkedinLogo:hover {
-  transform: translate(4px, 4px); /* Gölgenin yönüne doğru kayar */
-  box-shadow: 2px 2px 0px #000000; /* Gölge küçülür, basılmış hissi verir */
-}
-
+.githubLogo,
+.instagramLogo,
+.linkedinLogo,
 .twitterLogo {
   padding: clamp(6px, 0.8vw, 12px);
   border-radius: 8px;
@@ -575,32 +550,16 @@ body {
   height: clamp(64px, 7vw, 100px);
   background-color: #1a1525;
   box-shadow: 6px 6px 0px #000000;
-  transition: box-shadow 0.4s ease-in-out;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.twitterLogo:hover {
-  transform: translate(4px, 4px); /* Gölgenin yönüne doğru kayar */
-  box-shadow: 2px 2px 0px #000000; /* Gölge küçülür, basılmış hissi verir */
-}
-
-.githubLogo a img {
-  width: 100%;
-  height: 100%;
-}
-
-.instagramLogo a img {
-  width: 100%;
-  height: 100%;
-}
-
-.linkedinLogo a img {
-  width: 100%;
-  height: 100%;
-}
-
+.githubLogo a img,
+.instagramLogo a img,
+.linkedinLogo a img,
 .twitterLogo a img {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .contactCloseButton {
@@ -622,220 +581,108 @@ body {
   box-shadow: 4px 4px 0px rgba(45, 27, 78, 1);
 }
 
-/**
- * Responsive Design
- */
-@media (max-width: 768px) {
-  .loadingPage {
-    --webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    position: fixed;
-    top: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    background-color: #fc05c6;
-    z-index: 9999;
-    text-transform: uppercase;
-    font-family: "CuteGroovy", sans-serif;
-    color: #fff;
-  }
-
-  .loadingPageCenter {
-    position: relative;
-    width: 100%;
-    margin-top: 10%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-  }
-
-  .hi-section {
-    width: 100%;
-    position: absolute;
-    letter-spacing: 2px;
-    text-align: center;
-    font-size: 28px;
-    font-family: "CuteGroovy", sans-serif;
-    color: #fff;
-    padding: 8px 16px;
-    visibility: hidden;
-  }
-
-  .loadingPageTop {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .loadingPageBottom {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 24px;
-  }
-
-  .loadingText {
-    font-size: 18px;
-    letter-spacing: 2px;
-    font-family: "CuteGroovy", sans-serif;
-    color: #fff;
-    margin-bottom: 24px;
-  }
-
-  .enter {
-    padding: 14px 20px;
-    letter-spacing: 2px;
-    border-radius: 8px;
-    border: none;
-    background-color: #fff;
-    color: #ff07f3;
-    font-family: "CuteGroovy", sans-serif;
-    font-size: 20px;
-    cursor: pointer;
-    pointer-events: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-  }
-
-  .withoutEnter {
-    letter-spacing: 2px;
-    padding: 14px 20px;
-    border-radius: 8px;
-    border: none;
-    background-color: #fff;
-    color: #ff07f3;
-    font-family: "CuteGroovy", sans-serif;
-    font-size: 20px;
-    cursor: pointer;
-    opacity: 0;
-    pointer-events: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-  }
-
-  .navbar {
-    position: fixed;
-    list-style: none;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 10px;
-    margin-left: 10px;
-    z-index: 999;
-  }
-
-  #aboutButton {
-    display: none;
-  }
-
-  #contactButton {
-    display: none;
-  }
-
-  .aboutSection {
-    display: none;
-  }
-
-  .contactSection {
-    display: none;
-  }
-
-  .nav-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .logo-first {
-    font-size: 46px;
-  }
-
-  .logo-second {
-    font-size: 46px;
-  }
-
-  .logo-third {
-    font-size: 46px;
-  }
-
-  .nav-button {
-    width: 120px;
-    height: 40px;
-    letter-spacing: 2px;
-    background: #ff0fff;
-    color: #fff;
-    border: none;
-    padding: 0px 8px;
-    font-size: 16px;
-    color: #ffffff;
-    border-radius: 6px;
-    cursor: pointer;
-    font-family: "CuteGroovy", sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-  }
-
-  .theme-toggle {
-    width: 120px;
-    height: 40px;
-    background-color: #ff0fff; /* Gündüz rengi (Açık gri) */
-    border-radius: 44px;
-    border: none;
-    cursor: pointer;
-    position: relative;
-    padding: 0px 8px; /* Yuvarlağın kapsüle değmemesi için iç boşluk */
-    box-sizing: border-box;
-    overflow: hidden;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-  }
-
-  /* Kayacak olan Yuvarlak */
-  .toggle-handle {
-    width: 30px;
-    height: 30px;
-    background-color: #e5b8d9; /* Gündüz güneşi rengi (Turuncu) */
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative; /* SVG'leri hizalamak için */
-    z-index: 2;
-  }
-
-  /* SVG'lerin genel ayarı */
-  .toggle-icon {
-    width: 24px;
-    height: 24px;
-    position: absolute; /* İkisini tam üst üste bindirir */
-    color: white; /* İkonların iç rengi */
+@media (hover: hover) {
+  .aboutTopLeft:hover,
+  .aboutTopRight:hover,
+  .aboutBottomLeft:hover,
+  .aboutBottomRight:hover,
+  .githubLogo:hover,
+  .instagramLogo:hover,
+  .linkedinLogo:hover,
+  .twitterLogo:hover {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0px #000000;
   }
 }
 
+.aboutTopLeft:active,
+.aboutTopRight:active,
+.aboutBottomLeft:active,
+.aboutBottomRight:active,
+.githubLogo:active,
+.instagramLogo:active,
+.linkedinLogo:active,
+.twitterLogo:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0px #000000;
+}
+
+/**
+ * Tablet Responsive Design (768px - 1024px)
+ */
 @media (min-width: 768px) and (max-width: 1024px) {
+  .hi-section {
+    font-size: 42px;
+    letter-spacing: 4px;
+  }
+
+  .loadingText {
+    font-size: 21px;
+  }
+
+  .enter,
+  .withoutEnter {
+    padding: 18px 28px;
+    font-size: 21px;
+  }
+
+  .navbar {
+    height: 60px;
+    padding: 0 16px;
+    margin-top: 8px;
+  }
+
+  .nav-Logo {
+    gap: 6px;
+    font-size: 20px;
+  }
+
+  .logo-first,
+  .logo-second,
+  .logo-third {
+    font-size: 40px;
+  }
+
+  .navCenter,
+  .navright {
+    gap: 12px;
+  }
+
+  .nav-button {
+    width: 98px;
+    height: 42px;
+    font-size: 18px;
+    letter-spacing: 1.5px;
+    padding: 0 6px;
+  }
+
+  .nav-button.sound-off-text {
+    font-size: 16px;
+  }
+
+  .theme-toggle {
+    width: 94px;
+    height: 42px;
+    padding: 0 6px;
+  }
+
+  .toggle-handle {
+    width: 30px;
+    height: 30px;
+  }
+
+  .toggle-icon {
+    width: 20px;
+    height: 20px;
+  }
+
   .aboutSection {
-    width: calc(100vw - 32px);
-    height: min(82vh, 680px);
-    max-height: calc(100vh - 40px);
-    padding: 12px;
+    width: min(90vw, 760px);
+    height: min(80vh, 650px);
+    height: min(80dvh, 650px);
+    max-height: calc(100vh - 88px);
+    max-height: calc(100dvh - 88px);
+    padding: 14px;
     gap: 12px;
   }
 
@@ -845,50 +692,238 @@ body {
   }
 
   .aboutTopLeft {
-    width: 35%;
+    width: 36%;
   }
 
   .aboutTopRight {
-    width: 65%;
+    width: 64%;
     padding: 12px;
   }
 
   .aboutBottomLeft {
-    width: 75%;
-    padding: 12px 12px 0;
+    width: 72%;
+    padding: 12px;
     gap: 8px;
   }
 
   .aboutBottomRight {
-    width: 25%;
+    width: 28%;
   }
 
   .aboutTopText,
   .aboutBottomText {
-    font-size: clamp(11px, 1.4vw, 16px);
-    line-height: 1.15;
+    font-size: clamp(12px, 1.55vw, 16px);
+    line-height: 1.22;
   }
 
   .aboutTopHeader,
   .aboutBottomHeader {
-    font-size: clamp(12px, 1.4vw, 16px);
+    font-size: clamp(13px, 1.6vw, 17px);
   }
 
-  .loadingPage {
-    --webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    position: fixed;
-    top: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .aboutCloseButton,
+  .contactCloseButton {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    top: -16px;
+    right: -16px;
+  }
+
+  .contactSection {
+    width: min(68vw, 480px);
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .githubLogo,
+  .instagramLogo,
+  .linkedinLogo,
+  .twitterLogo {
+    width: 76px;
+    height: 76px;
+    padding: 10px;
+  }
+}
+
+/**
+ * Mobile Phone Responsive Design (<= 767px)
+ */
+@media (max-width: 767px) {
+  .loadingPageCenter {
+    margin-top: 8%;
+  }
+
+  .hi-section {
     width: 100%;
-    height: 100%;
-    background-color: #fc05c6;
-    z-index: 9999;
-    text-transform: uppercase;
-    font-family: "CuteGroovy", sans-serif;
-    color: #fff;
+    letter-spacing: 2px;
+    font-size: clamp(22px, 7vw, 30px);
+    padding: 8px 14px;
+  }
+
+  .loadingPageBottom {
+    gap: 20px;
+  }
+
+  .loadingText {
+    font-size: 18px;
+    margin-bottom: 20px;
+  }
+
+  .enter,
+  .withoutEnter {
+    padding: 14px 20px;
+    font-size: clamp(16px, 4.8vw, 20px);
+  }
+
+  .navbar {
+    height: 52px;
+    padding: 0 8px;
+    margin-top: 8px;
+    margin-left: 0;
+    gap: 4px;
+  }
+
+  .nav-Logo {
+    gap: 2px;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .logo-first,
+  .logo-second,
+  .logo-third {
+    font-size: clamp(22px, 6.2vw, 28px);
+  }
+
+  .navCenter {
+    gap: 5px;
+  }
+
+  .navright {
+    gap: 5px;
+    margin: 0;
+  }
+
+  .nav-button {
+    width: auto;
+    min-width: clamp(54px, 15.5vw, 72px);
+    height: 34px;
+    padding: 0 7px;
+    font-size: clamp(11px, 3.1vw, 14px);
+    letter-spacing: 1px;
+    border-radius: 6px;
+  }
+
+  .nav-button.sound-off-text {
+    font-size: clamp(10px, 2.9vw, 13px);
+  }
+
+  .theme-toggle {
+    width: clamp(56px, 15.5vw, 68px);
+    height: 34px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  .toggle-handle {
+    width: 24px;
+    height: 24px;
+  }
+
+  .toggle-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .aboutSection {
+    width: calc(100vw - 28px);
+    max-width: 480px;
+    height: min(78vh, 560px);
+    height: min(78dvh, 560px);
+    max-height: calc(100vh - 84px);
+    max-height: calc(100dvh - 84px);
+    padding: 10px;
+    gap: 10px;
+    border-radius: 10px;
+  }
+
+  .aboutTop,
+  .aboutBottom {
+    gap: 8px;
+  }
+
+  .aboutTopLeft {
+    width: 36%;
+    box-shadow: 4px 4px 0px #000000;
+  }
+
+  .aboutTopRight {
+    width: 64%;
+    padding: 10px;
+    gap: 6px;
+    box-shadow: 4px 4px 0px #000000;
+  }
+
+  .aboutBottomLeft {
+    width: 66%;
+    padding: 10px;
+    gap: 6px;
+    box-shadow: 4px 4px 0px #000000;
+  }
+
+  .aboutBottomRight {
+    width: 34%;
+    box-shadow: 4px 4px 0px #000000;
+  }
+
+  .aboutTopHeader,
+  .aboutBottomHeader {
+    font-size: 13px;
+  }
+
+  .aboutTopText,
+  .aboutBottomText {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .aboutCloseButton,
+  .contactCloseButton {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+    top: -12px;
+    right: -10px;
+    border-width: 2.5px;
+    box-shadow: 3px 3px 0px rgba(45, 27, 78, 1);
+  }
+
+  .contactSection {
+    width: calc(100vw - 32px);
+    min-width: 0;
+    max-width: 380px;
+    padding: 16px 14px;
+    gap: 16px;
+    border-radius: 10px;
+  }
+
+  .contactTop {
+    font-size: clamp(17px, 5vw, 22px);
+    letter-spacing: 1.5px;
+  }
+
+  .contactBottom {
+    gap: 10px;
+  }
+
+  .githubLogo,
+  .instagramLogo,
+  .linkedinLogo,
+  .twitterLogo {
+    width: clamp(54px, 16vw, 68px);
+    height: clamp(54px, 16vw, 68px);
+    padding: 8px;
+    box-shadow: 4px 4px 0px #000000;
   }
 }

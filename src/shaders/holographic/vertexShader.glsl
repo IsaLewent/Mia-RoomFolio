@@ -6,24 +6,21 @@ varying vec3 vNormal;
 uniform float uTime;
 
 void main() {
-    //? Model Position 
-    vec4 modelPosiiton = modelMatrix * vec4(position, 1.0);
+    //? Model Position
+    vec4 modelPosition = modelMatrix * vec4(position, 1.0);
 
-    float glitchTime =  (uTime - modelPosiiton.y * 20.0);
-    float glitchStrength = sin(glitchTime) + sin(glitchTime * 3.45) + sin(glitchTime * 8.450);
-    glitchStrength /= 2.0; 
-    glitchStrength = smoothstep(0.3, 1.0, glitchStrength);
-    glitchStrength *= 0.095;
+    float wrappedTime = mod(uTime, 100.0);
+    float glitchTime = uTime - modelPosition.y * 20.0;
+    float glitchStrength = (sin(glitchTime) + sin(glitchTime * 3.45) + sin(glitchTime * 8.45)) * 0.5;
+    glitchStrength = smoothstep(0.3, 1.0, glitchStrength) * 0.095;
 
-    modelPosiiton.x += (random((modelPosiiton.xz + uTime)) - 0.5) * glitchStrength; 
-    modelPosiiton.z += (random((modelPosiiton.xz + uTime)) - 0.5) * glitchStrength; 
+    float glitchOffset = (random(modelPosition.xz + wrappedTime) - 0.5) * glitchStrength;
+    modelPosition.x += glitchOffset;
+    modelPosition.z += glitchOffset;
 
     //? Final Position
-    gl_Position = projectionMatrix * viewMatrix * modelPosiiton;
+    gl_Position = projectionMatrix * viewMatrix * modelPosition;
 
-    vPosition = modelPosiiton.xyz;
-
-    vec4 modelNormal = modelMatrix * vec4(normal, 0.0);
-
-    vNormal = modelNormal.xyz;
+    vPosition = modelPosition.xyz;
+    vNormal = (modelMatrix * vec4(normal, 0.0)).xyz;
 }

@@ -1,23 +1,26 @@
 @font-face {
-  font-family: "CuteGroovy"; /* Kod içinde kullanacağın kısa isim */
-  src: url("../public/fonts/CuteGroovy-9MG9K.otf") format("opentype");
+  font-family: "CuteGroovy";
+  src: url("/fonts/CuteGroovy-9MG9K.otf") format("opentype");
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
 
 /*
 * About Section
 */
 @font-face {
-  font-family: "FredokaOne"; /* Kod içinde kullanacağın kısa isim */
-  src: url("../public/fonts/fredoka-one.one-regular.otf") format("opentype");
+  font-family: "FredokaOne";
+  src: url("/fonts/fredoka-one.one-regular.otf") format("opentype");
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: "Nunito"; /* Kod içinde kullanacağın kısa isim */
-  src: url("../public/fonts/NunitoSans-LightItalic.ttf") format("truetype");
+  font-family: "Nunito";
+  src: url("/fonts/NunitoSans-LightItalic.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
