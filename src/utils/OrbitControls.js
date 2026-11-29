@@ -110,6 +110,8 @@ class OrbitControls extends Controls {
          * @type {Vector3}
          */
         this.target = new Vector3();
+        this.minPan = minPan.clone();
+        this.maxPan = maxPan.clone();
 
         /**
          * The focus point of the `minTargetRadius` and `maxTargetRadius` limits.
@@ -806,7 +808,7 @@ class OrbitControls extends Controls {
 
         }
 
-        this.target.clamp(minPan, maxPan);
+        this.target.clamp(this.minPan, this.maxPan);
 
         // adjust camera position
         if (this.zoomToCursor && this._performCursorZoom) {

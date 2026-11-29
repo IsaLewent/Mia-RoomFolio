@@ -35,9 +35,7 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 //! Device & Viewport Tier Detection
 const isPhoneViewport = window.matchMedia("(max-width: 767px)").matches;
 const isTabletViewport = window.matchMedia("(min-width: 768px) and (max-width: 1024px)").matches;
-const isTouchPrimary =
-    window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
-    (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
+const isTouchPrimary = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 const isVeryLowRam = typeof navigator !== "undefined" && navigator.deviceMemory !== undefined && navigator.deviceMemory <= 2;
 
 const textures =
@@ -476,7 +474,7 @@ renderer.toneMappingExposure = 1.0;
 renderer.setSize(sizes.width, sizes.height);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-//? Setup The Controls (Touch + Mouse Optimized)
+//? Setup The Controls
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = isTouchPrimary ? 0.05 : 0.01;
@@ -495,22 +493,21 @@ controls.maxDistance = 4;
 controls.target.copy(BASE_TARGET_POS);
 
 // Frame the room cleanly on narrow portrait screens (phones/tablets) while keeping desktop 100% identical
-function applyResponsiveCameraBounds(isInitialSetup = false) {
+function getPortraitScale() {
     const aspect = sizes.width / Math.max(sizes.height, 1);
-    if (aspect < 1.0) {
-        // Portrait phone / portrait tablet: widen maxDistance & scale initial distance so room walls aren't clipped
-        const portraitScale = THREE.MathUtils.clamp(1.0 / Math.pow(aspect, 0.42), 1.0, 1.42);
-        controls.maxDistance = 4 * portraitScale;
-        if (isInitialSetup) {
-            camera.position.copy(BASE_TARGET_POS).addScaledVector(BASE_OFFSET_DIR, portraitScale);
-            controls.update();
-        }
-    } else {
-        controls.maxDistance = 4;
-        if (isInitialSetup) {
+    return aspect < 1.0 ? THREE.MathUtils.clamp(1.0 / Math.pow(aspect, 0.42), 1.0, 1.42) : 1.0;
+}
+
+function applyResponsiveCameraBounds(isInitialSetup = false) {
+    const scale = getPortraitScale();
+    controls.maxDistance = 4 * scale;
+    if (isInitialSetup) {
+        if (scale > 1.0) {
+            camera.position.copy(BASE_TARGET_POS).addScaledVector(BASE_OFFSET_DIR, scale);
+        } else {
             camera.position.copy(BASE_CAMERA_POS);
-            controls.update();
         }
+        controls.update();
     }
 }
 applyResponsiveCameraBounds(true);
@@ -690,25 +687,26 @@ Promise.all(morningLoadPromises).then(() => {
 //? Mouse, Touch Tap Tracking & Raycaster
 const mouse = new THREE.Vector2(-10, -10);
 const raycaster = new THREE.Raycaster();
-raycaster.firstHitOnly = true;
 
+let hasMousePointer = !isTouchPrimary;
 let needsRaycast = false;
 let isExperienceEntered = false;
 
 window.addEventListener(
-    "pointermove",
+    "mousemove",
     (e) => {
-        if (e.pointerType === "mouse") {
-            mouse.x = (e.clientX / sizes.width) * 2 - 1;
-            mouse.y = -(e.clientY / sizes.height) * 2 + 1;
-            needsRaycast = true;
-        }
+        mouse.x = (e.clientX / sizes.width) * 2 - 1;
+        mouse.y = -(e.clientY / sizes.height) * 2 + 1;
+        hasMousePointer = true;
+        needsRaycast = true;
     },
     { passive: true }
 );
 
 controls.addEventListener("change", () => {
-    needsRaycast = true;
+    if (hasMousePointer) {
+        needsRaycast = true;
+    }
 });
 
 //? Arrays and Objects
@@ -856,10 +854,20 @@ themeToggleBtn.addEventListener("click", () => {
     }
 });
 
-//! Keyboard Keys Animation
+// Dedicated Jett Knife rotation state so loading-screen elapsed time never winds up 40+ radians
+// and GSAP intro/click spins never fight the per-frame idle rotation!
+let knifeIdleAngle = 0;
+const knifeAnimState = {
+    introSpin: 0,
+    clickSpin: 0,
+    idleWeight: 0,
+};
+
+//! Keyboard Keys Animation (Original feel & timing preserved)
 const keyboardKeyAnimation = (keys, playSound) => {
     keys.forEach((key, index) => {
-        const delay = 0.1 + index * 0.05;
+        const generalDelay = 0.1;
+        const delay = generalDelay + index * 0.05;
 
         const tl = gsap.timeline({
             delay: delay,
@@ -867,9 +875,7 @@ const keyboardKeyAnimation = (keys, playSound) => {
                 ease: "back.out(2.0)",
                 duration: 0.5,
             },
-            onStart: () => enableMeshAutoMatrix(key),
             onComplete: () => {
-                freezeMeshMatrix(key);
                 tl.kill();
             },
         });
@@ -887,7 +893,7 @@ const keyboardKeyAnimation = (keys, playSound) => {
     });
 };
 
-//! Landing Animation
+//! Landing Animation (Original object animations preserved; Jett knife given a controlled non-accumulating spin burst!)
 const landingAnimation = () => {
     const group1Meshes = [
         rubikCube[0],
@@ -898,7 +904,8 @@ const landingAnimation = () => {
         pokeball2[0],
         pokeball1[0],
         switchConsole[0],
-    ];
+    ].filter(Boolean);
+
     const group2Meshes = [
         bigCuteCat[0],
         tinyCuteCat[0],
@@ -908,28 +915,39 @@ const landingAnimation = () => {
         toothlesPhoto[0],
         portfolio[0],
         jettPhoto[0],
-    ];
+    ].filter(Boolean);
 
-    group1Meshes.forEach(enableMeshAutoMatrix);
-    group2Meshes.forEach(enableMeshAutoMatrix);
+    enableMeshAutoMatrix(hologramBall[0]);
 
     const t1 = gsap.timeline({
-        defaults: { ease: "back.inOut(1.8)", duration: 0.6 },
+        defaults: {
+            ease: "back.inOut(1.8)",
+            duration: 0.6,
+        },
         onComplete: () => {
-            group1Meshes.forEach(freezeMeshMatrix);
+            freezeMeshMatrix(hologramBall[0]);
             t1.kill();
         },
     });
     t1.delay(0.4);
 
     const t2 = gsap.timeline({
-        defaults: { ease: "back.inOut(1.8)", duration: 0.6 },
+        defaults: {
+            ease: "back.inOut(1.8)",
+            duration: 0.6,
+        },
         onComplete: () => {
-            group2Meshes.forEach(freezeMeshMatrix);
             t2.kill();
         },
     });
     t2.delay(0.4);
+
+    if (jettKnife[0]) {
+        knifeIdleAngle = 0;
+        // Controlled ~2.25-turn energetic burst (no longer accumulates 40+ radians while waiting on loading screen!)
+        knifeAnimState.introSpin = -Math.PI * 4.5;
+        knifeAnimState.idleWeight = 0;
+    }
 
     t1.to(rubikCube[0].scale, { x: 1, y: 1, z: 1 }, "-=0.4")
         .to(junkFood2[0].scale, { x: 1, y: 1, z: 1 }, "-=0.4")
@@ -938,8 +956,25 @@ const landingAnimation = () => {
         .to(hologramBall[0].scale, { x: 1, y: 1, z: 1 }, "-=0.4")
         .to(pokeball2[0].scale, { x: 1, y: 1, z: 1 }, "-=0.4")
         .to(pokeball1[0].scale, { x: 1, y: 1, z: 1 }, "-=0.4")
-        .to(jettKnife[0].scale, { x: 1, y: 1, z: 1 }, "<")
-        .to(jettKnife[0].rotation, { y: Math.PI * 1.5, ease: "power3.inOut" }, "-=0.4")
+        .to(jettKnife[0].scale, { x: 1, y: 1, z: 1, ease: "back.out(1.6)", duration: 0.55 }, "<")
+        .to(
+            knifeAnimState,
+            {
+                introSpin: 0,
+                duration: 0.95,
+                ease: "power3.out",
+            },
+            "<"
+        )
+        .to(
+            knifeAnimState,
+            {
+                idleWeight: 1,
+                duration: 0.7,
+                ease: "sine.inOut",
+            },
+            "-=0.55"
+        )
         .to(switchConsole[0].scale, { x: 1, y: 1, z: 1 }, "-=0.60");
 
     t2.to(bigCuteCat[0].scale, { x: 1, y: 1, z: 1 }, "-=0.4")
@@ -1068,7 +1103,8 @@ gltfLoader.load("./models/BakeFileV5.glb", (gltf) => {
             }
         }
 
-        if (!isContinuousAnimator) {
+        // Freeze matrices ONLY on non-interactive static room structure meshes so hoverable objects always animate freely
+        if (!isContinuousAnimator && !isRaycastTarget && !childName.includes("hologrampokeball")) {
             freezeMeshMatrix(child);
         }
     });
@@ -1134,10 +1170,10 @@ canvas.addEventListener(
         if (intersects.length > 0) {
             const target = intersects[0].object;
             if (target.name.toLowerCase().includes("knife")) {
-                gsap.to(target.rotation, {
+                gsap.to(knifeAnimState, {
                     ease: "power2.inOut",
                     duration: 1.1,
-                    y: target.rotation.y + Math.PI * 2,
+                    clickSpin: knifeAnimState.clickSpin + Math.PI * 2,
                 });
             } else if (e.pointerType === "touch") {
                 // Cute responsive tap bounce on touch screens!
@@ -1170,21 +1206,8 @@ document.addEventListener("visibilitychange", () => {
     }
 });
 
-//? Hovered Object
+//? Hovered Object (Original hover bounce settings preserved + BVH/dirty-check optimized!)
 let currentHovered = null;
-
-function setHoverScale(mesh, scaleValue) {
-    enableMeshAutoMatrix(mesh);
-    gsap.to(mesh.scale, {
-        x: scaleValue,
-        y: scaleValue,
-        z: scaleValue,
-        duration: 0.5,
-        ease: "bounce.out",
-        overwrite: "auto",
-        onComplete: () => freezeMeshMatrix(mesh),
-    });
-}
 
 //? Animate
 const tick = () => {
@@ -1202,13 +1225,14 @@ const tick = () => {
 
     hologarphicMaterial.uniforms.uTime.value = elapsedTime;
 
-    if (!isTouchPrimary && isExperienceEntered && controls.enabled && allHoverableObjects.length > 0) {
+    if (hasMousePointer && controls.enabled && allHoverableObjects.length > 0) {
         let targetsToTest = null;
 
         if (needsRaycast) {
             targetsToTest = allHoverableObjects;
             needsRaycast = false;
         } else if (currentHovered === null || currentHovered === jettKnife[0]) {
+            // Keep checking floating Jett knife even when mouse is parked so its hover always responds
             targetsToTest = jettKnife;
         }
 
@@ -1220,21 +1244,41 @@ const tick = () => {
                 const target = intersects[0].object;
 
                 if (currentHovered !== target) {
-                    if (currentHovered && !currentHovered.name.toLowerCase().includes("knife")) {
-                        setHoverScale(currentHovered, 1);
+                    if (currentHovered) {
+                        gsap.to(currentHovered.scale, {
+                            x: 1,
+                            y: 1,
+                            z: 1,
+                            duration: 0.5,
+                            ease: "bounce.out",
+                            overwrite: "auto",
+                        });
                     }
                     currentHovered = target;
 
                     if (!currentHovered.name.toLowerCase().includes("knife")) {
-                        setHoverScale(currentHovered, 1.3);
+                        gsap.to(currentHovered.scale, {
+                            x: 1.3,
+                            y: 1.3,
+                            z: 1.3,
+                            duration: 0.5,
+                            ease: "bounce.out",
+                            overwrite: "auto",
+                        });
                     }
                     canvas.style.cursor = "pointer";
                 }
             } else if (targetsToTest === allHoverableObjects || currentHovered === jettKnife[0]) {
                 if (currentHovered) {
-                    if (!currentHovered.name.toLowerCase().includes("knife")) {
-                        setHoverScale(currentHovered, 1);
-                    }
+                    gsap.to(currentHovered.scale, {
+                        x: 1,
+                        y: 1,
+                        z: 1,
+                        duration: 0.5,
+                        ease: "bounce.out",
+                        overwrite: "auto",
+                    });
+
                     currentHovered = null;
                     canvas.style.cursor = "default";
                 }
@@ -1244,19 +1288,21 @@ const tick = () => {
 
     if (jettKnife.length > 0 && bigFanBlades.length > 0 && smallFanBlades.length > 0) {
         const baseY = 1.9;
+        const idleW = knifeAnimState.idleWeight;
         const sinBurst = Math.sin(elapsedTime * 0.8);
         const sinBurst2 = sinBurst * sinBurst;
         const sinBurst4 = sinBurst2 * sinBurst2;
         const sinBurst12 = sinBurst4 * sinBurst4 * sinBurst4;
 
-        const currentRotationSpeed = 1.0 + sinBurst12 * 15.0;
-        jettKnife[0].rotation.y += deltaTime * currentRotationSpeed;
+        const currentRotationSpeed = 1.0 + sinBurst12 * 11.0;
+        knifeIdleAngle += deltaTime * currentRotationSpeed * idleW;
+        jettKnife[0].rotation.y = Math.PI * 1.5 + knifeIdleAngle + knifeAnimState.introSpin + knifeAnimState.clickSpin;
 
         const hoverBase = Math.sin(elapsedTime * 2.0) * 0.1;
         const hoverSecondary = Math.sin(elapsedTime * 0.73) * 0.08;
         const avarageHover = (hoverBase + hoverSecondary) * 0.09 + 0.09;
-        const burstLift = sinBurst12 * 0.1;
-        jettKnife[0].position.y = baseY + avarageHover + burstLift;
+        const burstLift = sinBurst12 * 0.09 * idleW;
+        jettKnife[0].position.y = baseY + (avarageHover + burstLift) * idleW;
 
         const fanDelta = deltaTime * Math.PI * 1.5;
         for (let i = 0; i < bigFanBlades.length; i++) {
